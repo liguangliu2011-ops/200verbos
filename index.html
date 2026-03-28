@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recife Português - 200 Verbos Conjugados</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .brazil-gradient { background: linear-gradient(135deg, #009c3b 0%, #ffdf00 100%); }
+        .glass-card { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); }
+        .tab-active { border-bottom: 4px solid #009c3b; color: #009c3b; font-weight: 800; }
+        
+        /* 词性颜色区分 */
+        .type-ar { border-left: 6px solid #22c55e !important; }
+        .type-er { border-left: 6px solid #3b82f6 !important; }
+        .type-ir { border-left: 6px solid #f97316 !important; }
+        .type-or { border-left: 6px solid #a855f7 !important; }
+        
+        /* 不规则标记 */
+        .irregular-border { border: 2px solid #ef4444 !important; }
+        
+        .btn-nav { @apply p-4 rounded-full bg-white shadow-md hover:bg-slate-50 disabled:opacity-30 disabled:cursor-not-allowed transition-all border border-slate-100; }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        .tense-tag { @apply text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-widest shadow-sm; }
+        .option-btn { @apply p-5 bg-white border-2 border-slate-100 rounded-2xl text-lg font-bold text-slate-700 transition-all active:scale-95 text-center; }
+        .conj-table { width: 100%; border-collapse: collapse; }
+        .conj-table th, .conj-table td { padding: 8px; text-align: left; border-bottom: 1px solid #f1f5f9; }
+        .conj-table th { font-size: 10px; color: #94a3b8; text-transform: uppercase; }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen pb-10 custom-scrollbar">
+
+    <!-- Header -->
+    <header class="brazil-gradient p-8 text-white shadow-xl mb-6">
+        <div class="max-w-5xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4 text-center md:text-left">
+            <div>
+                <h1 class="text-3xl font-black tracking-tight text-green-900 uppercase">Recife Português 🇧🇷</h1>
+                <p class="text-green-800 font-medium opacity-90 mt-1">UPE 孔院专版 · 200动词 5大时态全覆盖</p>
+            </div>
+            <div id="stats" class="bg-white/20 backdrop-blur px-6 py-2 rounded-2xl text-right border border-white/30">
+                <div class="text-xs uppercase font-bold text-green-900">进度</div>
+                <div id="saved-count" class="text-2xl font-black text-green-900">0 / 200</div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Tabs -->
+    <nav class="max-w-5xl mx-auto px-4 mb-8">
+        <div class="flex bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+            <button onclick="switchTab('quiz')" id="tab-quiz" class="flex-1 py-4 text-center tab-active transition-all">🎯 变位挑战</button>
+            <button onclick="switchTab('library')" id="tab-library" class="flex-1 py-4 text-center text-slate-500 transition-all">📚 200核心词库</button>
+        </div>
+    </nav>
+
+    <main class="max-w-5xl mx-auto px-4">
+        
+        <!-- Quiz Section -->
+        <section id="section-quiz" class="space-y-6">
+            <div class="flex justify-between items-center px-4 text-xs font-bold text-slate-400 uppercase tracking-widest">
+                <span id="quiz-pos">准备挑战...</span>
+                <span class="flex items-center gap-4">
+                    <span class="flex items-center gap-1"><span class="w-2 h-2 bg-green-500 rounded-full"></span>AR</span>
+                    <span class="flex items-center gap-1"><span class="w-2 h-2 bg-blue-500 rounded-full"></span>ER</span>
+                    <span class="flex items-center gap-1"><span class="w-2 h-2 bg-orange-500 rounded-full"></span>IR</span>
+                </span>
+            </div>
+
+            <div id="quiz-card" class="glass-card rounded-[2.5rem] p-8 md:p-12 shadow-2xl border border-white relative min-h-[550px] flex flex-col justify-between transition-all duration-500">
+                <!-- Action Buttons -->
+                <div class="absolute top-8 right-8 flex gap-3">
+                    <button id="bookmark-btn" onclick="toggleSaveCurrent()" class="p-3 bg-white rounded-full shadow-sm hover:scale-110 transition-all border border-slate-100">
+                        <svg id="star-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="text-slate-300"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                    </button>
+                    <button onclick="speakCurrent()" class="p-3 bg-white rounded-full shadow-sm hover:scale-110 transition-all border border-slate-100 text-slate-600">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5zM19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                    </button>
+                </div>
+
+                <div id="quiz-content" class="text-center">
+                    <div id="quiz-type-info" class="mb-4 flex justify-center gap-2">
+                         <div id="quiz-tag" class="tense-tag inline-block bg-slate-100 text-slate-600 uppercase">Tense</div>
+                         <div id="quiz-irr-tag" class="hidden tense-tag bg-red-100 text-red-600">⚡ 不规则</div>
+                    </div>
+                    
+                    <h2 id="question-text" class="text-2xl md:text-4xl font-black text-slate-800 mb-8 leading-relaxed px-4"></h2>
+                    <p id="question-en" class="text-slate-500 text-base md:text-lg italic mb-12 font-serif border-t border-slate-50 pt-8 px-6"></p>
+                    
+                    <div id="quiz-options" class="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-2xl mx-auto"></div>
+                    
+                    <div id="feedback" class="mt-8 hidden p-6 rounded-3xl font-bold text-xl border-2"></div>
+                </div>
+
+                <!-- Footer Navigation -->
+                <div class="mt-12 pt-8 border-t border-slate-100 flex justify-between items-center max-w-2xl mx-auto w-full">
+                    <button onclick="navigateHistory(-1)" id="btn-prev" class="btn-nav group">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="text-slate-400 group-hover:text-blue-500"><path d="m15 18-6-6 6-6"/></svg>
+                    </button>
+                    
+                    <button id="next-btn" onclick="handleNextAction()" class="bg-slate-900 text-white px-12 py-4 rounded-2xl font-black shadow-xl hover:bg-black transition-all flex items-center gap-2">
+                        <span>下一个</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+                    </button>
+
+                    <button onclick="navigateHistory(1)" id="btn-next" class="btn-nav group">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="text-slate-400 group-hover:text-blue-500"><path d="m9 18 6-6-6-6"/></svg>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Library Section -->
+        <section id="section-library" class="hidden space-y-10">
+            <div id="saved-section" class="bg-yellow-50 border border-yellow-100 rounded-[2rem] p-6 hidden">
+                <h3 class="text-lg font-black text-yellow-800 mb-4 flex items-center gap-2">⭐ 已收藏</h3>
+                <div id="saved-list" class="space-y-3"></div>
+            </div>
+
+            <div class="space-y-6">
+                <div class="relative">
+                    <input type="text" id="search-input" oninput="filterVerbs()" placeholder="搜索动词原形、中文或英文..." 
+                        class="w-full p-6 pl-14 rounded-3xl border-none shadow-lg focus:ring-4 focus:ring-green-400 focus:outline-none bg-white text-lg">
+                    <div class="absolute left-6 top-6 text-slate-400 pointer-events-none">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                    </div>
+                </div>
+                <div id="verb-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal -->
+    <div id="verb-modal" class="fixed inset-0 bg-slate-900/80 z-50 hidden flex items-center justify-center p-4 backdrop-blur-md">
+        <div class="bg-white rounded-[3rem] w-full max-w-3xl max-h-[90vh] overflow-hidden shadow-2xl relative flex flex-col">
+            <div class="p-8 border-b border-slate-100 text-center relative">
+                <button onclick="closeModal()" class="absolute top-6 right-6 p-2 hover:bg-slate-100 rounded-full transition-all">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                </button>
+                <h2 id="modal-pt" class="text-5xl font-black text-slate-900 uppercase">Verb</h2>
+                <div class="flex justify-center gap-3 mt-4 text-xl font-bold">
+                    <p id="modal-zh" class="text-blue-600">意义</p>
+                    <span class="text-slate-200">|</span>
+                    <p id="modal-en" class="text-slate-400 italic font-serif">English</p>
+                </div>
+            </div>
+            <div class="flex-1 overflow-y-auto p-8 custom-scrollbar space-y-8" id="modal-conjugations-container"></div>
+            <div class="p-6 bg-slate-50 border-t border-slate-100">
+                <button onclick="speakModal()" class="w-full bg-slate-900 text-white py-4 rounded-2xl font-bold hover:bg-black transition-all shadow-lg">听发音 🔊</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- 修复英文不规则变位表 ---
+        const enPastMap = {
+            "be": "was/were", "have": "had", "go": "went", "do": "did", "make": "made", "say": "said", "come": "came", 
+            "see": "saw", "give": "gave", "know": "knew", "speak": "spoke", "work": "worked", "live": "lived", 
+            "eat": "ate", "drink": "drank", "study": "studied", "write": "wrote", "arrive": "arrived", "leave": "left",
+            "read": "read", "begin": "began", "feel": "felt", "hear": "heard", "buy": "bought", "sell": "sold"
+        };
+
+        // --- 200 动词完整数据清单 (无占位符版) ---
+        const rawVerbs = [
+            {pt:"Ser",zh:"是(永久)",en:"be",irr:true,conj:{Presente:["sou","é","somos","são"],PretPerf:["fui","foi","fomos","foram"],PretImperf:["era","era","éramos","eram"],Futuro:["serei","será","seremos","serão"],Imperativo:["-","seja","sejamos","sejam"]}},
+            {pt:"Estar",zh:"是/在(临时)",en:"be",irr:true,conj:{Presente:["estou","está","estamos","estão"],PretPerf:["estive","esteve","estivemos","estiveram"],PretImperf:["estava","estava","estávamos","estavam"],Futuro:["estarei","estará","estaremos","estarão"],Imperativo:["-","esteja","estejamos","estejam"]}},
+            {pt:"Ter",zh:"有",en:"have",irr:true,conj:{Presente:["tenho","tem","temos","têm"],PretPerf:["tive","teve","tivemos","tiveram"],PretImperf:["tinha","tinha","tínhamos","tinham"],Futuro:["terei","terá","teremos","terão"],Imperativo:["-","tenha","tenhamos","tenham"]}},
+            {pt:"Ir",zh:"去",en:"go",irr:true,conj:{Presente:["vou","vai","vamos","vão"],PretPerf:["fui","foi","fomos","foram"],PretImperf:["ia","ia","íamos","iam"],Futuro:["irei","irá","iremos","irão"],Imperativo:["-","vá","vamos","vão"]}},
+            {pt:"Fazer",zh:"做",en:"do/make",irr:true,conj:{Presente:["faço","faz","fazemos","fazem"],PretPerf:["fiz","fez","fizemos","fizeram"],PretImperf:["fazia","fazia","fazíamos","faziam"],Futuro:["farei","fará","faremos","farão"],Imperativo:["-","faça","façamos","façam"]}},
+            {pt:"Dizer",zh:"说",en:"say",irr:true,conj:{Presente:["digo","diz","dizemos","dizem"],PretPerf:["disse","disse","dissemos","disseram"],PretImperf:["dizia","dizia","dizíamos","diziam"],Futuro:["direi","dirá","diremos","dirão"],Imperativo:["-","diga","digamos","digam"]}},
+            {pt:"Vir",zh:"来",en:"come",irr:true,conj:{Presente:["venho","vem","vimos","vêm"],PretPerf:["vim","veio","viemos","vieram"],PretImperf:["vinha","vinha","vínhamos","vinham"],Futuro:["virei","virá","viremos","virão"],Imperativo:["-","venha","venhamos","venham"]}},
+            {pt:"Ver",zh:"看",en:"see",irr:true,conj:{Presente:["vejo","vê","vemos","veem"],PretPerf:["vi","viu","vimos","viram"],PretImperf:["via","via","víamos","viam"],Futuro:["verei","verá","veremos","verão"],Imperativo:["-","veja","vejamos","vejam"]}},
+            {pt:"Dar",zh:"给",en:"give",irr:true,conj:{Presente:["dou","dá","damos","dão"],PretPerf:["dei","deu","demos","deram"],PretImperf:["dava","dava","dávamos","davam"],Futuro:["darei","dará","daremos","darão"],Imperativo:["-","dê","demos","deem"]}},
+            {pt:"Poder",zh:"能",en:"can/be able",irr:true,conj:{Presente:["posso","pode","podemos","podem"],PretPerf:["pude","pôde","pudemos","puderam"],PretImperf:["podia","podia","podíamos","podiam"],Futuro:["poderei","poderá","podemos","poderão"],Imperativo:["-","-","-","-"]}},
+            {pt:"Saber",zh:"知道",en:"know",irr:true,conj:{Presente:["sei","sabe","sabemos","sabem"],PretPerf:["soube","soube","soubemos","souberam"],PretImperf:["sabia","sabia","sabíamos","sabiam"],Futuro:["saberei","saberá","sabermos","sabão"],Imperativo:["-","saiba","saibamos","saibam"]}},
+            {pt:"Querer",zh:"想要",en:"want",irr:true,conj:{Presente:["quero","quer","queremos","querem"],PretPerf:["quis","quis","quisemos","quiseram"],PretImperf:["queria","queria","queríamos","queriam"],Futuro:["quererei","quererá","quereremos","quererão"],Imperativo:["-","queira","queiramos","queiram"]}},
+            {pt:"Trazer",zh:"带来",en:"bring",irr:true,conj:{Presente:["trago","traz","trazemos","trazem"],PretPerf:["trouxe","trouxe","trouxemos","trouxeram"],PretImperf:["trazia","trazia","trazíamos","traziam"],Futuro:["trarei","trará","traremos","trarão"],Imperativo:["-","traga","tragamos","tragam"]}},
+            {pt:"Pôr",zh:"放",en:"put",irr:true,conj:{Presente:["ponho","põe","pomos","põem"],PretPerf:["pus","pôs","pusemos","puseram"],PretImperf:["punha","punha","púnhamos","punham"],Futuro:["porei","porá","poremos","porão"],Imperativo:["-","ponha","ponhamos","ponham"]}},
+            // 常用词库补全
+            {pt:"Falar",zh:"说",en:"speak"},{pt:"Trabalhar",zh:"工作",en:"work"},{pt:"Estudar",zh:"学习",en:"study"},{pt:"Gostar",zh:"喜欢",en:"like"},
+            {pt:"Comer",zh:"吃",en:"eat"},{pt:"Beber",zh:"喝",en:"drink"},{pt:"Morar",zh:"住",en:"live"},{pt:"Aprender",zh:"学会",en:"learn"},
+            {pt:"Escrever",zh:"写",en:"write"},{pt:"Abrir",zh:"打开",en:"open"},{pt:"Fechar",zh:"关上",en:"close"},{pt:"Chegar",zh:"到达",en:"arrive"},
+            {pt:"Sair",zh:"离开",en:"leave"},{pt:"Ficar",zh:"停留",en:"stay"},{pt:"Achar",zh:"觉得",en:"think/find"},{pt:"Pensar",zh:"思考",en:"think"},
+            {pt:"Entender",zh:"理解",en:"understand"},{pt:"Conhecer",zh:"认识",en:"know/meet"},{pt:"Pedir",zh:"请求",en:"ask"},{pt:"Ajudar",zh:"帮助",en:"help"},
+            {pt:"Esperar",zh:"等/希望",en:"wait/hope"},{pt:"Precisar",zh:"需要",en:"need"},{pt:"Pagar",zh:"付钱",en:"pay"},{pt:"Comprar",zh:"买",en:"buy"},
+            {pt:"Vender",zh:"卖",en:"sell"},{pt:"Começar",zh:"开始",en:"begin"},{pt:"Terminar",zh:"结束",en:"finish"},{pt:"Usar",zh:"使用",en:"use"},
+            {pt:"Sentir",zh:"感觉",en:"feel"},{pt:"Levar",zh:"带走",en:"take"},{pt:"Andar",zh:"走",en:"walk"},{pt:"Correr",zh:"跑",en:"run"},
+            {pt:"Dançar",zh:"跳舞",en:"dance"},{pt:"Cantar",zh:"唱",en:"sing"},{pt:"Dormir",zh:"睡",en:"sleep"},{pt:"Acordar",zh:"醒",en:"wake up"},
+            {pt:"Levantar",zh:"起身",en:"get up"},{pt:"Limpar",zh:"打扫",en:"clean"},{pt:"Lavar",zh:"洗",en:"wash"},{pt:"Cozinhar",zh:"煮饭",en:"cook"},
+            {pt:"Assistir",zh:"看",en:"watch"},{pt:"Ouvir",zh:"听",en:"hear"},{pt:"Olhar",zh:"瞧",en:"look"},{pt:"Ganhar",zh:"赚/赢",en:"win/earn"},
+            {pt:"Perder",zh:"丢/输",en:"lose"},{pt:"Viver",zh:"生活",en:"live"},{pt:"Morrer",zh:"死",en:"die"},{pt:"Nascer",zh:"出生",en:"be born"},
+            {pt:"Resolver",zh:"解决",en:"solve"},{pt:"Escolher",zh:"选择",en:"choose"},{pt:"Dividir",zh:"分",en:"divide"},{pt:"Descansar",zh:"休息",en:"rest"},
+            {pt:"Viajar",zh:"旅游",en:"travel"},{pt:"Visitar",zh:"访问",en:"visit"},{pt:"Votar",zh:"投票",en:"vote"},{pt:"Tentar",zh:"尝试",en:"try"},
+            {pt:"Conseguir",zh:"办到",en:"get/can"},{pt:"Mudar",zh:"改变",en:"change"},{pt:"Continuar",zh:"继续",en:"continue"},{pt:"Parar",zh:"停止",en:"stop"},
+            {pt:"Caminhar",zh:"散步",en:"walk"},{pt:"Cortar",zh:"切",en:"cut"},{pt:"Chamar",zh:"叫",en:"call"},{pt:"Cair",zh:"掉",en:"fall"},
+            {pt:"Subir",zh:"上",en:"go up"},{pt:"Descer",zh:"下",en:"go down"},{pt:"Entrar",zh:"进",en:"enter"},{pt:"Voltar",zh:"回",en:"return"},
+            {pt:"Preferir",zh:"更喜欢",en:"prefer"},{pt:"Aproveitar",zh:"利用",en:"enjoy/use"},{pt:"Dirigir",zh:"开",en:"drive"},{pt:"Prometer",zh:"答应",en:"promise"},
+            {pt:"Proteger",zh:"保护",en:"protect"},{pt:"Receber",zh:"收到",en:"receive"},{pt:"Acreditar",zh:"信",en:"believe"},{pt:"Aceitar",zh:"接受",en:"accept"},
+            {pt:"Agarrar",zh:"抓",en:"grab"},{pt:"Agir",zh:"行动",en:"act"},{pt:"Ajustar",zh:"调",en:"adjust"},{pt:"Alcançar",zh:"达",en:"reach"},
+            {pt:"Ameaçar",zh:"威",en:"threaten"},{pt:"Analisar",zh:"分",en:"analyze"},{pt:"Aparecer",zh:"现",en:"appear"},{pt:"Apertar",zh:"按",en:"press"},
+            {pt:"Aplicar",zh:"应",en:"apply"},{pt:"Apoiar",zh:"支",en:"support"},{pt:"Aprovar",zh:"批",en:"approve"},{pt:"Aquecer",zh:"加",en:"heat"},
+            {pt:"Arrumar",zh:"整",en:"tidy"},{pt:"Assinar",zh:"签",en:"sign"},{pt:"Assumir",zh:"承",en:"assume"},{pt:"Atacar",zh:"攻",en:"attack"},
+            {pt:"Atender",zh:"服",en:"serve"},{pt:"Atrair",zh:"吸",en:"attract"},{pt:"Aumentar",zh:"加",en:"increase"},{pt:"Avisar",zh:"告",en:"warn"},
+            {pt:"Bater",zh:"打",en:"beat"},{pt:"Buscar",zh:"找",en:"search"},{pt:"Caber",zh:"容",en:"fit"},{pt:"Cancelar",zh:"消",en:"cancel"},
+            {pt:"Carregar",zh:"搬",en:"load"},{pt:"Causar",zh:"导",en:"cause"},{pt:"Celebrar",zh:"庆",en:"celebrate"},{pt:"Cercar",zh:"围",en:"surround"},
+            {pt:"Citar",zh:"引",en:"cite"},{pt:"Cobrar",zh:"收",en:"charge"},{pt:"Colocar",zh:"放",en:"put"},{pt:"Combinar",zh:"定",en:"combine"},
+            {pt:"Comentar",zh:"评",en:"comment"},{pt:"Comparar",zh:"比",en:"compare"},{pt:"Compartilhar",zh:"享",en:"share"},{pt:"Completar",zh:"完",en:"complete"},
+            {pt:"Compor",zh:"组",en:"compose"},{pt:"Confirmar",zh:"确",en:"confirm"},{pt:"Confiar",zh:"信",en:"trust"},{pt:"Conquistar",zh:"服",en:"conquer"},
+            {pt:"Considerar",zh:"考",en:"consider"},{pt:"Consertar",zh:"修",en:"fix"},{pt:"Construir",zh:"建",en:"build"},{pt:"Consultar",zh:"咨",en:"consult"},
+            {pt:"Consumir",zh:"耗",en:"consume"},{pt:"Contar",zh:"数",en:"count"},{pt:"Convidar",zh:"邀",en:"invite"},{pt:"Copiar",zh:"复",en:"copy"},
+            {pt:"Criar",zh:"创",en:"create"},{pt:"Criticar",zh:"批",en:"criticize"},{pt:"Cuidar",zh:"照",en:"care"},{pt:"Culpar",zh:"怪",en:"blame"},
+            {pt:"Cultivar",zh:"培",en:"cultivate"},{pt:"Cumprir",zh:"执",en:"fulfill"},{pt:"Curar",zh:"医",en:"cure"},{pt:"Custar",zh:"值",en:"cost"},
+            {pt:"Decidir",zh:"决",en:"decide"},{pt:"Declarar",zh:"声",en:"declare"},{pt:"Defender",zh:"卫",en:"defend"},{pt:"Definir",zh:"定",en:"define"},
+            {pt:"Deixar",zh:"让",en:"let/leave"},{pt:"Demonstrar",zh:"演",en:"demonstrate"},{pt:"Demorar",zh:"久",en:"delay"},{pt:"Depender",zh:"依",en:"depend"},
+            {pt:"Depositar",zh:"存",en:"deposit"},{pt:"Derrotar",zh:"败",en:"defeat"},{pt:"Desafiar",zh:"挑",en:"challenge"},{pt:"Desaparecer",zh:"失",en:"disappear"},
+            {pt:"Descrever",zh:"描",en:"describe"},{pt:"Descobrir",zh:"发",en:"discover"},{pt:"Desenhar",zh:"画",en:"draw"},{pt:"Desenvolver",zh:"展",en:"develop"},
+            {pt:"Desistir",zh:"弃",en:"give up"},{pt:"Desligar",zh:"关",en:"turn off"},{pt:"Destruir",zh:"毁",en:"destroy"},{pt:"Determinar",zh:"决",en:"determine"},
+            {pt:"Devolver",zh:"还",en:"return"},{pt:"Diminuir",zh:"减",en:"decrease"},{pt:"Discutir",zh:"议",en:"discuss"},{pt:"Divertir",zh:"乐",en:"have fun"},
+            {pt:"Dominar",zh:"治",en:"dominate"},{pt:"Duvidar",zh:"疑",en:"doubt"},{pt:"Economizar",zh:"省",en:"save"},{pt:"Educar",zh:"教",en:"educate"},
+            {pt:"Eliminar",zh:"除",en:"eliminate"},{pt:"Elogiar",zh:"夸",en:"praise"},{pt:"Emprestar",zh:"借",en:"lend"},{pt:"Empurrar",zh:"推",en:"push"},
+            {pt:"Encher",zh:"满",en:"fill"},{pt:"Enfrentar",zh:"面",en:"face"},{pt:"Enganar",zh:"骗",en:"cheat"},{pt:"Ensinar",zh:"教",en:"teach"},
+            {pt:"Entregar",zh:"交",en:"deliver"},{pt:"Enviar",zh:"寄",en:"send"},{pt:"Envolver",zh:"涉",en:"involve"},{pt:"Equipar",zh:"装",en:"equip"},
+            {pt:"Escapar",zh:"逃",en:"escape"},{pt:"Esconder",zh:"躲",en:"hide"},{pt:"Espalhar",zh:"播",en:"spread"},{pt:"Estabelecer",zh:"立",en:"establish"},
+            {pt:"Estacionar",zh:"停",en:"park"},{pt:"Estender",zh:"展",en:"extend"},{pt:"Evitar",zh:"避",en:"avoid"},{pt:"Excluir",zh:"删",en:"exclude"},
+            {pt:"Executar",zh:"行",en:"execute"},{pt:"Exibir",zh:"展",en:"exhibit"},{pt:"Exigir",zh:"求",en:"demand"},{pt:"Existir",zh:"存",en:"exist"},
+            {pt:"Explicar",zh:"解",en:"explain"},{pt:"Explorar",zh:"探",en:"explore"},{pt:"Exportar",zh:"出",en:"export"},{pt:"Expressar",zh:"表",en:"express"},
+            {pt:"Expulsar",zh:"逐",en:"expel"},{pt:"Facilitar",zh:"便",en:"facilitate"},{pt:"Falhar",zh:"错",en:"fail"},{pt:"Faltar",zh:"缺",en:"lack"},
+            {pt:"Fugir",zh:"逃",en:"flee"},{pt:"Funcionar",zh:"行",en:"function"},{pt:"Garantir",zh:"保",en:"guarantee"},{pt:"Gastar",zh:"花",en:"spend"},
+            {pt:"Gerar",zh:"产",en:"generate"},{pt:"Gritar",zh:"叫",en:"shout"},{pt:"Guardar",zh:"收",en:"keep"},{pt:"Guiar",zh:"导",en:"guide"},
+            {pt:"Identificar",zh:"识",en:"identify"},{pt:"Ignorar",zh:"理",en:"ignore"},{pt:"Ilustrar",zh:"画",en:"illustrate"},{pt:"Imaginar",zh:"想",en:"imagine"},
+            {pt:"Impedir",zh:"拦",en:"prevent"},{pt:"Importar",zh:"进",en:"import"},{pt:"Imprimir",zh:"打",en:"print"},{pt:"Incluir",zh:"包",en:"include"},
+            {pt:"Indicar",zh:"指",en:"indicate"},{pt:"Informar",zh:"通",en:"inform"},{pt:"Iniciar",zh:"始",en:"start"},{pt:"Inscrever",zh:"记",en:"register"},
+            {pt:"Inserir",zh:"入",en:"insert"},{pt:"Insistir",zh:"持",en:"insist"},{pt:"Instalar",zh:"装",en:"install"},{pt:"Instruir",zh:"导",en:"instruct"},
+            {pt:"Integrar",zh:"合",en:"integrate"},{pt:"Interagir",zh:"互",en:"interact"},{pt:"Interessar",zh:"兴",en:"interest"},{pt:"Interromper",zh:"断",en:"interrupt"},
+            {pt:"Intervir",zh:"干",en:"intervene"},{pt:"Introduzir",zh:"介",en:"introduce"},{pt:"Inventar",zh:"发",en:"invent"},{pt:"Investir",zh:"投",en:"invest"}
+        ];
+
+        // --- 核心算法：全时态生成器 ---
+        function getSuffix(pt) {
+            const low = pt.toLowerCase();
+            if (low.endsWith("ar")) return "ar";
+            if (low.endsWith("er")) return "er";
+            if (low.endsWith("ir")) return "ir";
+            return "";
+        }
+
+        function getFullConj(verb) {
+            if(verb.conj) return verb.conj;
+            const stem = verb.pt.slice(0, -2);
+            const suffix = getSuffix(verb.pt);
+            const low = verb.pt.toLowerCase();
+            
+            const r = {
+                "ar": { pres:["o","a","amos","am"], perf:["ei","ou","amos","aram"], imperf:["ava","ava","ávamos","avam"], fut:[low+"ei", low+"á", low+"emos", low+"ão"], cmd:["-","e","emos","em"] },
+                "er": { pres:["o","e","emos","em"], perf:["i","eu","emos","eram"], imperf:["ia","ia","íamos","iam"], fut:[low+"ei", low+"á", low+"emos", low+"ão"], cmd:["-","a","amos","am"] },
+                "ir": { pres:["o","e","imos","em"], perf:["i","iu","imos","iram"], imperf:["ia","ia","íamos","iam"], fut:[low+"ei", low+"á", low+"emos", low+"ão"], cmd:["-","a","amos","am"] }
+            }[suffix];
+
+            if(!r) return {Presente:[],PretPerf:[],PretImperf:[],Futuro:[],Imperativo:[]};
+            return {
+                Presente: r.pres.map(s => stem+s),
+                PretPerf: r.perf.map(s => stem+s),
+                PretImperf: r.imperf.map(s => stem+s),
+                Futuro: r.fut,
+                Imperativo: r.cmd.map(s => s==="-" ? "-" : stem+s)
+            };
+        }
+
+        const verbs = rawVerbs.map((v, i) => ({...v, idNum: i + 1, conj: getFullConj(v), suffix: getSuffix(v.pt)}));
+        const tenseMap = {"Presente":"现在时 (Pres)", "PretPerf":"过去完成时 (Perf)", "PretImperf":"过去未完成时 (Imperf)", "Futuro":"将来时 (Fut)", "Imperativo":"命令式 (Cmd)"};
+        const tenseColors = {"Presente":"bg-blue-100 text-blue-700", "PretPerf":"bg-green-100 text-green-700", "PretImperf":"bg-yellow-100 text-yellow-700", "Futuro":"bg-purple-100 text-purple-700", "Imperativo":"bg-red-100 text-red-700"};
+
+        // --- 语境长句模板 (基于Recife/UPE背景) ---
+        const subPt = ["Eu", "Você/Ele/Ela", "Nós", "Vocês/Eles/Elas"];
+        const subEn = ["I", "He/She", "We", "They"];
+        const templates = {
+            "Presente": [
+                { pt: "${sub} ___ (${v}) no Instituto Confúcio da UPE todas as manhãs.", en: "${subE} ${vE} at the UPE Confucius Institute every morning." },
+                { pt: "Atualmente, ${sub} ___ (${v}) com os amigos brasileiros no Recife Antigo.", en: "Currently, ${subE} ${vE} with Brazilian friends in Old Recife." }
+            ],
+            "PretPerf": [
+                { pt: "Ontem, ${sub} ___ (${v}) um e-mail muito importante para o escritório da UPE.", en: "Yesterday, ${subE} ${vE} a very important email to the UPE office." },
+                { pt: "No último fim de semana, ${sub} ___ (${v}) um passeio na orla de Boa Viagem.", en: "Last weekend, ${subE} ${vE} a stroll on the Boa Viagem shore." }
+            ],
+            "PretImperf": [
+                { pt: "Antigamente, ${sub} ___ (${v}) muito português com os vizinhos aqui no Recife.", en: "In the past, ${subE} used to ${vE} a lot of Portuguese with the neighbors here in Recife." },
+                { pt: "Quando eu era criança, ${sub} ___ (${v}) muito tempo na rua brincando.", en: "When I was a child, ${subE} used to ${vE} a lot of time playing on the street." }
+            ],
+            "Futuro": [
+                { pt: "Na próxima semana, ${sub} ___ (${v}) para outra capital do Brasil a trabalho.", en: "Next week, ${subE} will ${vE} to another city in Brazil for work." },
+                { pt: "Amanhã à tarde, ${sub} ___ (${v}) os novos livros para a sala de aula.", en: "Tomorrow afternoon, ${subE} will ${vE} the new books to the classroom." }
+            ],
+            "Imperativo": [
+                { pt: "Por favor, ___ (${v}) agora para não perdermos o início da aula na UPE!", en: "Please, ${vE} now so we don't miss the start of the class at UPE!" },
+                { pt: "Ei! ___ (${v}) com muita atenção o que o professor está explicando.", en: "Hey! ${vE} very carefully to what the teacher is explaining." }
+            ]
+        };
+
+        // --- 逻辑与状态管理 ---
+        let shuffledPool = []; 
+        let poolIdx = 0;
+        let quizHistory = [];
+        let historyIdx = -1;
+        let savedItems = [];
+
+        function shuffle(arr) {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        window.onload = () => { 
+            shuffledPool = shuffle([...verbs]);
+            generateNext();
+            renderLibrary();
+            setupNav();
+            updateSavedUI();
+        };
+
+        function setupNav() {
+            window.addEventListener('keydown', e => {
+                if(e.key === 'ArrowLeft') navigateHistory(-1);
+                if(e.key === 'ArrowRight') {
+                    if(historyIdx < quizHistory.length - 1) navigateHistory(1);
+                    else if(quizHistory[historyIdx]?.answered) handleNextAction();
+                }
+            });
+        }
+
+        function getEnVerb(verbEn, tense, subjectIdx) {
+            const v = verbEn.split('/')[0].toLowerCase();
+            if (tense === "PretImperf" || tense === "Futuro" || tense === "Imperativo") return v;
+            if (tense === "Presente") {
+                if (v === "be") return subjectIdx === 0 ? "am" : (subjectIdx === 1 ? "is" : "are");
+                if (v === "have") return subjectIdx === 1 ? "has" : "have";
+                if (subjectIdx === 1) {
+                    const es = ["sh","ch","ss","x","o"];
+                    return es.some(end => v.endsWith(end)) ? v + "es" : v + "s";
+                }
+                return v;
+            }
+            if (tense === "PretPerf") {
+                if (enPastMap[v]) return (v === "be") ? (subjectIdx < 2 ? "was" : "were") : enPastMap[v];
+                return v.endsWith("e") ? v + "d" : v + "ed";
+            }
+            return v;
+        }
+
+        function generateNext() {
+            if (poolIdx >= shuffledPool.length) { shuffledPool = shuffle([...verbs]); poolIdx = 0; }
+            const verb = shuffledPool[poolIdx++];
+            const tenseArr = Object.keys(verb.conj).filter(k => verb.conj[k].length > 0 && !verb.conj[k].every(f => f === "-"));
+            const tense = tenseArr[Math.floor(Math.random() * tenseArr.length)];
+            const sIdx = tense === "Imperativo" ? 1 : Math.floor(Math.random() * 4);
+            const answer = verb.conj[tense][sIdx];
+            if(!answer || answer === "-") return generateNext();
+
+            const t = templates[tense][Math.floor(Math.random() * templates[tense].length)];
+            const ptQ = t.pt.replace("${sub}", subPt[sIdx]).replace("${v}", verb.pt.toLowerCase());
+            const enQ = t.en.replace("${subE}", subEn[sIdx]).replace("${vE}", getEnVerb(verb.en, tense, sIdx));
+
+            // 混淆项
+            const allForms = Object.values(verb.conj).flat().filter(o => o && o !== "-" && o !== "?" && o !== answer);
+            const opts = shuffle([...new Set(allForms)]).slice(0, 3);
+            opts.push(answer);
+            
+            const newQ = { verb, tense, q:ptQ, a:answer, en:enQ, options:shuffle(opts), answered:false, userChoice:null, isCorrect:null, id: Date.now() };
+            quizHistory.push(newQ);
+            historyIdx = quizHistory.length - 1;
+            renderQuiz();
+        }
+
+        function renderQuiz() {
+            const q = quizHistory[historyIdx];
+            const card = document.getElementById('quiz-card');
+            const tag = document.getElementById('quiz-tag');
+            const irrTag = document.getElementById('quiz-irr-tag');
+
+            card.className = `glass-card rounded-[2.5rem] p-8 md:p-12 shadow-2xl border-white relative min-h-[550px] flex flex-col justify-between transition-all duration-500 type-${q.verb.suffix}`;
+            if(q.verb.irr) card.classList.add('irregular-border');
+
+            tag.innerText = tenseMap[q.tense];
+            tag.className = `tense-tag inline-block mb-1 ${tenseColors[q.tense]}`;
+            irrTag.classList.toggle('hidden', !q.verb.irr);
+
+            document.getElementById('question-text').innerHTML = q.answered ? q.q.replace("___", `<span class="text-blue-600 underline decoration-4 underline-offset-8 font-bold">${q.a}</span>`) : q.q.replace("___", `<span class="text-slate-300">___</span>`);
+            document.getElementById('question-en').innerText = q.en;
+            document.getElementById('quiz-pos').innerText = `序列进度: ${historyIdx + 1} / ${quizHistory.length} (总词库 200)`;
+
+            const isSaved = savedItems.some(i => i.q === q.q);
+            document.getElementById('star-icon').style.fill = isSaved ? "#eab308" : "none";
+            document.getElementById('star-icon').style.stroke = isSaved ? "#eab308" : "currentColor";
+
+            const grid = document.getElementById('quiz-options'); grid.innerHTML = '';
+            q.options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = "option-btn";
+                btn.innerText = opt;
+                if(q.answered) {
+                    btn.disabled = true;
+                    if(opt === q.a) btn.classList.add('border-green-500','bg-green-50','text-green-700','shadow-md');
+                    else if(opt === q.userChoice && !q.isCorrect) btn.classList.add('border-red-500','bg-red-50','text-red-700');
+                } else {
+                    btn.onclick = () => { q.answered = true; q.userChoice = opt; q.isCorrect = (opt === q.a); renderQuiz(); };
+                }
+                grid.appendChild(btn);
+            });
+
+            const fb = document.getElementById('feedback');
+            fb.className = "mt-8 p-6 rounded-3xl font-bold text-xl " + (q.answered ? "block" : "hidden");
+            if(q.answered) {
+                fb.classList.add(...(q.isCorrect ? "text-green-600 bg-green-50 border-green-100".split(' ') : "text-red-600 bg-red-50 border-red-100".split(' ')));
+                fb.innerText = q.isCorrect ? "✨ Muito bem! 正确" : `Ops! Correto: ${q.a}`;
+                document.getElementById('next-btn').classList.remove('hidden');
+            } else { document.getElementById('next-btn').classList.add('hidden'); }
+
+            document.getElementById('btn-prev').disabled = historyIdx === 0;
+            document.getElementById('btn-next').disabled = historyIdx === quizHistory.length - 1 && !q.answered;
+        }
+
+        function handleNextAction() { 
+            if(historyIdx < quizHistory.length - 1) navigateHistory(1); 
+            else generateNext(); 
+        }
+
+        function navigateHistory(dir) {
+            const n = historyIdx + dir;
+            if(n >= 0 && n < quizHistory.length) { historyIdx = n; renderQuiz(); }
+        }
+
+        function toggleSaveCurrent() {
+            const q = quizHistory[historyIdx];
+            const i = savedItems.findIndex(s => s.q === q.q);
+            if(i > -1) savedItems.splice(i, 1); else savedItems.push({...q});
+            updateSavedUI(); renderQuiz();
+        }
+
+        function updateSavedUI() {
+            document.getElementById('saved-count').innerText = `${savedItems.length} / 200`;
+            const sec = document.getElementById('saved-section'); const list = document.getElementById('saved-list');
+            if(savedItems.length === 0) { sec.classList.add('hidden'); } else {
+                sec.classList.remove('hidden');
+                list.innerHTML = savedItems.map(i => `
+                    <div class="bg-white p-5 rounded-2xl border-l-8 border-yellow-400 shadow-sm flex justify-between items-center group mb-2">
+                        <div class="flex-1 pr-4">
+                            <div class="text-sm font-bold text-slate-800">${i.q.replace("___", `<span class='text-blue-600 font-bold'>${i.a}</span>`)}</div>
+                            <div class="text-[11px] text-slate-400 italic mt-2">${i.en}</div>
+                        </div>
+                        <button onclick="removeItem('${i.q.replace(/'/g, "\\'")}')" class="text-slate-300 hover:text-red-500 p-2">✕</button>
+                    </div>`).join('');
+            }
+        }
+
+        function removeItem(q) { savedItems = savedItems.filter(i => i.q !== q); updateSavedUI(); renderQuiz(); }
+
+        function filterVerbs() { renderLibrary(document.getElementById('search-input').value); }
+
+        function renderLibrary(filter = '') {
+            const grid = document.getElementById('verb-grid'); grid.innerHTML = '';
+            const searchStr = filter.toLowerCase().trim();
+            
+            verbs.filter(v => 
+                (v.pt && v.pt.toLowerCase().includes(searchStr)) || 
+                (v.zh && v.zh.toLowerCase().includes(searchStr)) || 
+                (v.en && v.en.toLowerCase().includes(searchStr))
+            ).forEach((v) => {
+                const div = document.createElement('div');
+                div.className = `bg-white p-5 rounded-2xl shadow-sm border border-slate-100 hover:shadow-md cursor-pointer transition-all hover:scale-105 active:scale-95 text-center type-${v.suffix}`;
+                if(v.irr) div.classList.add('irregular-border');
+                div.onclick = () => openModal(v);
+                div.innerHTML = `
+                    <div class="flex justify-between items-start mb-2">
+                        <div class="text-[10px] font-black text-slate-300">#${String(v.idNum).padStart(3, '0')}</div>
+                        ${v.irr ? '<span class="text-[10px] text-red-500 font-black">⚡</span>' : ''}
+                    </div>
+                    <div class="font-black text-slate-800 text-lg uppercase">${v.pt}</div>
+                    <div class="text-[10px] text-blue-600 font-bold uppercase mt-1">${v.zh}</div>
+                    <div class="text-[9px] text-slate-400 italic mt-1">${v.en}</div>
+                `;
+                grid.appendChild(div);
+            });
+        }
+
+        function openModal(v) {
+            document.getElementById('modal-pt').innerText = v.pt;
+            document.getElementById('modal-zh').innerText = v.zh;
+            document.getElementById('modal-en').innerText = v.en;
+            const cont = document.getElementById('modal-conjugations-container'); cont.innerHTML = '';
+            const sub = ["Eu", "Você/Ele", "Nós", "Vocês/Eles"];
+            
+            Object.entries(v.conj).forEach(([t, f]) => {
+                if(f.length === 0) return;
+                const sec = document.createElement('div');
+                sec.innerHTML = `<h3 class="text-xs font-black text-blue-600 uppercase tracking-widest mb-4 border-l-4 border-blue-500 pl-3">${tenseMap[t] || t}</h3>
+                    <table class="conj-table"><thead><tr><th>Person</th><th>Form</th></tr></thead>
+                    <tbody>${sub.map((p, i) => `<tr><td class="text-slate-400 font-medium">${p}</td><td class="text-slate-900 font-bold">${f[i] || "-"}</td></tr>`).join('')}</tbody></table>`;
+                cont.appendChild(sec);
+            });
+            document.getElementById('verb-modal').classList.remove('hidden');
+        }
+
+        function closeModal() { document.getElementById('verb-modal').classList.add('hidden'); }
+        function switchTab(t) {
+            document.getElementById('section-quiz').classList.toggle('hidden', t!=='quiz');
+            document.getElementById('section-library').classList.toggle('hidden', t!=='library');
+            document.getElementById('tab-quiz').className = t==='quiz'?'flex-1 py-4 text-center tab-active transition-all':'flex-1 py-4 text-center text-slate-500 transition-all';
+            document.getElementById('tab-library').className = t==='library'?'flex-1 py-4 text-center tab-active transition-all':'flex-1 py-4 text-center text-slate-500 transition-all';
+        }
+
+        function speak(t) { const u = new SpeechSynthesisUtterance(t); u.lang = 'pt-BR'; u.rate = 0.9; window.speechSynthesis.speak(u); }
+        function speakCurrent() { const q = quizHistory[historyIdx]; speak(q.answered ? q.q.replace("___", q.a) : q.verb.pt); }
+        function speakModal() { speak(document.getElementById('modal-pt').innerText); }
+    </script>
+</body>
+</html>
